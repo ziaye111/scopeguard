@@ -1,34 +1,35 @@
-# Computer Science & Cybersecurity
+# ScopeGuard
 
-I'm a computer science master's student at the University of Vienna. This repository brings together my coursework, security labs and personal technical experiments. I'm particularly interested in Linux, network security and secure software design.
+Authorization-first Python command-line checks for HTTP security headers and basic TLS connectivity.
 
-## Selected work
+## Quick start
 
-| Area | What you'll find |
-| --- | --- |
-| [ScopeGuard](scopeguard/) | Python tool for basic HTTP header and TLS checks |
-| [Software projects](projects/) | Java software engineering coursework and design artifacts |
-| [Security labs](challenges/) | Notes and experiments from controlled security challenges |
-| [Fundamentals](fundamentals/) | Linux, networking, cryptography and scripting practice |
-| [Coursework](assignments/) | Programming and computer science exercises |
-
-## ScopeGuard
-
-ScopeGuard is a small, read-only security posture checker. It examines HTTP security headers, transport choice and basic TLS connectivity. Use it only on systems you own or have explicit permission to assess.
+Requires Python 3.11 or newer; no third-party runtime dependencies.
 
 ```bash
+python -m scopeguard --help
 python -m scopeguard https://example.com --i-have-authorization
 python -m scopeguard https://example.com --i-have-authorization --json
+python -m unittest discover -v
 ```
 
-See the [tests](tests/), [security policy](SECURITY.md) and [contribution guide](CONTRIBUTING.md) for supporting material.
+Only assess systems you own or have explicit permission to check. Redirects are deliberately not followed: authorize and scan the destination separately. URLs containing credentials and non-finite or non-positive timeouts are rejected.
 
-## Current focus
+## Checks and limitations
 
-I'm working on improving my programming foundations, understanding how systems behave, and connecting security concepts with practical software development. This is a learning portfolio rather than a collection of production-ready tools.
+Checks for missing CSP, HSTS, MIME-sniffing and referrer-policy headers, exposed server headers, HTTP transport, and TLS certificate validation/connectivity. Header presence does not establish that a policy is effective. This learning tool does not crawl, exploit, test application logic, or certify security. HTTP failures and blocked redirects are reported as incomplete checks; a zero exit status does not mean a target is secure.
 
-Coursework and lab material should only be reused in accordance with the relevant course rules. Security experiments belong in authorized environments.
+## Development
 
-## License
+```bash
+python -m pip install -e .
+python -m compileall -q scopeguard tests
+```
 
-See [LICENSE](LICENSE).
+CI runs unit tests and compilation on Python 3.11, 3.12 and 3.13. No automated deployment is configured.
+
+## Provenance
+
+Extracted from [cybersecurity-Computer-science-](https://github.com/ziaye111/cybersecurity-Computer-science-) at `976a952`, retaining relevant Git history and original author metadata. Coursework, security challenge solutions and unrelated projects are excluded. The original repository remains intact. Extraction changes commit hashes; original history is available at the source.
+
+See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [LICENSE](LICENSE).

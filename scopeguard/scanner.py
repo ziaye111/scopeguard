@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import socket
 import ssl
+import math
 from datetime import datetime, timezone
 from urllib.error import URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request, HTTPRedirectHandler, build_opener
 from urllib.parse import urlparse
 
 from .models import Finding, ScanReport
@@ -24,13 +25,22 @@ def _normalise_target(raw_target: str) -> tuple[str, str, int]:
     parsed = urlparse(target)
     if parsed.scheme not in {"http", "https"} or not parsed.hostname:
         raise ValueError("target must be an HTTP(S) URL with a hostname")
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("target must not contain credentials")
     port = parsed.port or (443 if parsed.scheme == "https" else 80)
     return target.rstrip("/"), parsed.hostname, port
 
 
+class _NoRedirects(HTTPRedirectHandler):
+    """Keep every request within the exact URL explicitly approved by the caller."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise URLError("Redirect not followed; authorize and scan the destination separately")
+
+
 def _request(target: str, timeout: float) -> tuple[object, dict[str, str]]:
     request = Request(target, headers={"User-Agent": USER_AGENT}, method="GET")
-    with urlopen(request, timeout=timeout) as response:
+    with build_opener(_NoRedirects()).open(request, timeout=timeout) as response:
         return response, {key.lower(): value for key, value in response.headers.items()}
 
 
@@ -108,6 +118,8 @@ def _tls_findings(hostname: str, port: int, timeout: float) -> tuple[list[Findin
 
 def scan(raw_target: str, timeout: float = 5.0) -> ScanReport:
     """Run the small set of read-only checks and return a serialisable report."""
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("timeout must be a finite positive number")
     target, hostname, port = _normalise_target(raw_target)
     findings, errors = _http_findings(target, timeout)
     if urlparse(target).scheme == "https":
