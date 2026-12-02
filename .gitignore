@@ -1,3 +1,16 @@
 flags.txt
 __pycache__/
 *.pyc
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.sqlite3
+.pytest_cache/
+.coverage
+htmlcov/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
