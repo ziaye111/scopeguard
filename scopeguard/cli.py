@@ -12,7 +12,7 @@ from .scanner import scan
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="scopeguard",
-        description="Run read-only security posture checks against an authorised web target.",
+        description="Run authorized read-only checks, or use policy/compare to review offline fixtures.",
     )
     parser.add_argument("target", help="HTTP(S) URL you are authorised to assess")
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
@@ -26,6 +26,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in ('policy', 'compare'):
+        from .policy import main as policy_main
+        return policy_main(argv)
     args = build_parser().parse_args(argv)
     if not args.i_have_authorization:
         print("Refusing to scan: pass --i-have-authorization for an approved target.", file=sys.stderr)
