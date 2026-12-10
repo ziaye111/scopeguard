@@ -33,3 +33,27 @@ CI runs unit tests and compilation on Python 3.11, 3.12 and 3.13. No automated d
 Extracted from [cybersecurity-Computer-science-](https://github.com/ziaye111/cybersecurity-Computer-science-) at `976a952`, retaining relevant Git history and original author metadata. Coursework, security challenge solutions and unrelated projects are excluded. The original repository remains intact. Extraction changes commit hashes; original history is available at the source.
 
 See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [LICENSE](LICENSE).
+
+## Review a configuration without touching a network
+
+Use `policy` with a saved JSON representation of an application response.
+Give it a neutral service label and route name. Leave out cookie values,
+credentials, and anything user-specific. ScopeGuard does not contact the
+service, copy header values into its report, or attempt to exercise an attack.
+
+```bash
+python -m scopeguard policy examples/policy-baseline.json --json > before.json
+python -m scopeguard policy examples/policy-regression.json --json > after.json
+python -m scopeguard compare before.json after.json --fail-on-regression
+```
+
+The example shows two changes: HSTS becomes invalid when the lifetime is set
+to zero, and framing protection disappears. With the optional flag, the
+comparison returns exit status 1 for regressions and 2 for invalid input.
+A team can use that status in CI to catch a change to its own configuration.
+
+The checks distinguish HTML from API responses and detect basic header
+misconfigurations. A pass means a recognizable setting was observed, not
+that the website is secure. Review the actual browser behavior separately.
+See the [OWASP HTTP Headers Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html)
+for why these controls matter.
